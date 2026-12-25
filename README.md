@@ -3,8 +3,11 @@
 An early NeoForge 1.21.1 addon scaffold for building OpenCFS-calibrated finite-element
 electromagnetic models for Sable sub-levels.
 
-The physics package has not been moved here yet. At this stage the project only proves the
-toolchain, loads alongside Sable 2.0.7, and receives Sable's pre-physics tick event.
+The runtime FEM core has been moved into `dev.electromagnetic.sablecfs.fem` as 15 dependency-free
+Java classes. This covers the axisymmetric and voxel solvers, their problem/solution types,
+the async solve service, Maxwell stress integration and the small interfaces needed to supply
+source fields, plus a uniform-field source used by the solver tests. The OpenCFS offline
+pipeline and the Sable world binding are not wired up yet.
 
 ## Requirements
 
@@ -45,6 +48,7 @@ mirror or a local artifact cache with:
 - `src/main/java/dev/electromagnetic/sablecfs/SableCfs.java`: common mod entry point
 - `src/main/java/dev/electromagnetic/sablecfs/SableCfsClient.java`: client-only entry point
 - `src/main/java/dev/electromagnetic/sablecfs/bridge/SablePhysicsHook.java`: Sable pre-physics tick hook
+- `src/main/java/dev/electromagnetic/sablecfs/fem`: runtime FEM solvers and field contract
 - `src/main/java/dev/electromagnetic/sablecfs/mixin`: example mixin wiring
 - `src/main/resources`: mod metadata, mixin configuration and language files
 - `.github/workflows/build.yml`: clean Java 21 build on every push and pull request
