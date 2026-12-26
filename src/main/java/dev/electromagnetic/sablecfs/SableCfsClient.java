@@ -9,16 +9,16 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
-@Mod(value = SableCfs.MOD_ID, dist = Dist.CLIENT)
-@EventBusSubscriber(modid = SableCfs.MOD_ID, value = Dist.CLIENT)
-public final class SableCfsClient {
+@Mod(value = sablecfs.MOD_ID, dist = Dist.CLIENT)
+@EventBusSubscriber(modid = sablecfs.MOD_ID, value = Dist.CLIENT)
+public final class sablecfsClient {
 
-    public SableCfsClient(ModContainer container) {
+    public sablecfsClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        SableCfs.LOGGER.debug("SableCFS client setup complete");
+        sablecfs.LOGGER.debug("SableCFS client setup complete");
     }
 }

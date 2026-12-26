@@ -1,0 +1,17 @@
+SableCFS third-party notices
+
+NeoForged MDK template
+The Gradle and entry-point scaffold is adapted from YassiGame's Sable NeoForge
+template and NeoForged MDK. Template files remain under the MIT license text
+in TEMPLATE_LICENSE.txt.
+
+OpenCFS
+The electrostatic potential/charge formulation, sign conventions and
+terminology were informed by OpenCFS (https://github.com/openCFS/cfs), which
+is MIT-licensed: Copyright (c) 2020 Verein zur Foerderung der Software openCFS.
+No OpenCFS source files are included in this repository.
+
+Sable Companion
+Sable Companion 1.6.0 is distributed jar-in-jar by the build. It is
+MIT-licensed: Copyright (c) 2026 RyanHCode. Its LICENSE file is retained in
+the nested jar.

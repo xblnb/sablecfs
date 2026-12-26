@@ -34,3 +34,10 @@ type = "required"
 versionRange = "[${sable_mod_version},3.0.0)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "sablecompanion"
+type = "required"
+versionRange = "[${sable_companion_version},)"
+ordering = "NONE"
+side = "BOTH"

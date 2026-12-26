@@ -42,6 +42,10 @@ repositories {
 }
 
 def neoforgedRepository = providers.gradleProperty('neoforged_repository').orNull
+def siblingLocalRepo = rootProject.file('../gradle/local-repo')
+if (neoforgedRepository == null && siblingLocalRepo.isDirectory()) {
+    neoforgedRepository = siblingLocalRepo.toURI().toString()
+}
 if (neoforgedRepository) {
     repositories.all { repo ->
         if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
@@ -95,6 +99,7 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+
 }
 
 configurations {
@@ -108,13 +113,14 @@ dependencies {
         transitive = false
     }
 
-    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}")
+    jarJar(api("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}"))
     compileOnly("foundry.veil:veil-neoforge-${minecraft_version}:${veil_version}") {
         exclude group: 'maven.modrinth', module: '*'
         exclude group: 'me.fallenbreath', module: '*'
     }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'com.google.code.gson:gson:2.10.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
 
@@ -124,6 +130,7 @@ def replaceProperties = [
         neo_version            : neo_version,
         loader_version_range   : loader_version_range,
         sable_mod_version      : sable_mod_version,
+        sable_companion_version: sable_companion_version,
         mod_id                 : mod_id,
         mod_name               : mod_name,
         mod_license            : mod_license,
@@ -153,7 +160,10 @@ tasks.withType(Test).configureEach {
 
 idea {
     module {
-        downloadSources = true
-        downloadJavadoc = true
+        // Third-party source/javadoc jars are slow on this network and are not
+        // needed to compile or run the mod. Minecraft sources come from the
+        // ModDevGradle artifacts instead.
+        downloadSources = false
+        downloadJavadoc = false
     }
 }

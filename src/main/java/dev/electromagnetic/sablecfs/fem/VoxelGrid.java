@@ -25,6 +25,46 @@ public final class VoxelGrid {
         this.nz = zCentres.length;
     }
 
+    public static VoxelGrid rectangular(double centreX, double centreY, double centreZ,
+                                        double halfExtentX, double halfExtentY, double halfExtentZ,
+                                        double spacing, int outerSides, double growth) {
+        if (!(spacing > 0.0) || !Double.isFinite(spacing)) {
+            throw new IllegalArgumentException("spacing must be finite and positive");
+        }
+        if (!(halfExtentX > 0.0 && halfExtentY > 0.0 && halfExtentZ > 0.0)
+                || !Double.isFinite(halfExtentX) || !Double.isFinite(halfExtentY)
+                || !Double.isFinite(halfExtentZ)) {
+            throw new IllegalArgumentException("half extents must be finite and positive");
+        }
+        if (outerSides < 0) {
+            throw new IllegalArgumentException("outerSides must be non negative");
+        }
+        if (!(growth > 0.0) || !Double.isFinite(growth)) {
+            throw new IllegalArgumentException("growth must be finite and positive");
+        }
+        final int fineX = fineCount(halfExtentX, spacing);
+        final int fineY = fineCount(halfExtentY, spacing);
+        final int fineZ = fineCount(halfExtentZ, spacing);
+        final double actualHalfX = 0.5 * fineX * spacing;
+        final double actualHalfY = 0.5 * fineY * spacing;
+        final double actualHalfZ = 0.5 * fineZ * spacing;
+        return new VoxelGrid(
+                buildCentres(centreX, actualHalfX, spacing, fineX, outerSides, growth),
+                buildCentres(centreY, actualHalfY, spacing, fineY, outerSides, growth),
+                buildCentres(centreZ, actualHalfZ, spacing, fineZ, outerSides, growth),
+                buildWidths(spacing, fineX, outerSides, growth),
+                buildWidths(spacing, fineY, outerSides, growth),
+                buildWidths(spacing, fineZ, outerSides, growth));
+    }
+
+    private static int fineCount(double halfExtent, double spacing) {
+        final double count = 2.0 * halfExtent / spacing;
+        if (!Double.isFinite(count) || count > 1000000.0) {
+            throw new IllegalArgumentException("grid is too large");
+        }
+        return Math.max(4, (int) Math.round(count));
+    }
+
     static double[] buildCentres(double centre, double halfExtent, double spacing, int fineCount, int sides, double growth) {
         int total = fineCount + 2 * sides;
         double[] centres = new double[total];

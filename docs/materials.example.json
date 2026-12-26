@@ -1,0 +1,20 @@
+{
+  "blocks": {
+    "minecraft:iron_block": {
+      "mu": 1000.0,
+      "sigma": 10000000.0,
+      "epsilon": 1.0,
+      "saturation": 2.1
+    },
+    "minecraft:copper_block": {
+      "mu": 1.0,
+      "sigma": 59600000.0,
+      "epsilon": 1.0
+    }
+  },
+  "fallback": {
+    "mu": 1.0,
+    "sigma": 0.0,
+    "epsilon": 1.0
+  }
+}

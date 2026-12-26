@@ -10,13 +10,13 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.slf4j.Logger;
 
-@Mod(SableCfs.MOD_ID)
-public final class SableCfs {
+@Mod(sablecfs.MOD_ID)
+public final class sablecfs {
 
     public static final String MOD_ID = "sablecfs";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public SableCfs(IEventBus modEventBus, ModContainer modContainer) {
+    public sablecfs(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
         NeoForge.EVENT_BUS.register(this);
     }
