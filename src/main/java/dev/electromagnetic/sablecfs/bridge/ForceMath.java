@@ -7,7 +7,8 @@ import java.util.Objects;
 
 /** Pure force measurement and Newton-second conversion in the centred plot-local frame. */
 public final class ForceMath {
-    private static final double SURFACE_MARGIN_IN_CELLS = 0.75;
+    // Two interpolation cell centres must stay in air, not only the surface itself.
+    private static final double SURFACE_MARGIN_IN_CELLS = 1.25;
 
     public record ForceTorque(
             double forceX, double forceY, double forceZ,

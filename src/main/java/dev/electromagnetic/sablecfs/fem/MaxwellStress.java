@@ -3,8 +3,6 @@ package dev.electromagnetic.sablecfs.fem;
 public final class MaxwellStress {
 
     private static final int FACE_SAMPLES = 8;
-    private static final double[] SAMPLE = new double[3];
-
     private MaxwellStress() {
     }
 
@@ -30,6 +28,7 @@ public final class MaxwellStress {
         double tx = 0.0;
         double ty = 0.0;
         double tz = 0.0;
+        final double[] sample = new double[3];
         for (int face = 0; face < 6; face++) {
             int axis = face / 2;
             double sign = (face & 1) == 0 ? -1.0 : 1.0;
@@ -92,10 +91,10 @@ public final class MaxwellStress {
                         ny = 0.0;
                         nz = sign;
                     }
-                    solution.sampleB(px, py, pz, SAMPLE);
-                    double bx = SAMPLE[0];
-                    double by = SAMPLE[1];
-                    double bz = SAMPLE[2];
+                    solution.sampleB(px, py, pz, sample);
+                    double bx = sample[0];
+                    double by = sample[1];
+                    double bz = sample[2];
                     double bn = bx * nx + by * ny + bz * nz;
                     double b2 = bx * bx + by * by + bz * bz;
                     double tractionX = (bx * bn - 0.5 * b2 * nx) / EmConstants.MU_0;
@@ -148,6 +147,7 @@ public final class MaxwellStress {
         double tx = 0.0;
         double ty = 0.0;
         double tz = 0.0;
+        final double[] sample = new double[3];
         for (double[] face : faces) {
             if (face == null || face.length < 7) {
                 continue;
@@ -162,10 +162,10 @@ public final class MaxwellStress {
             if (!(area > 0.0)) {
                 continue;
             }
-            field.sampleB(px, py, pz, SAMPLE);
-            double bx = SAMPLE[0];
-            double by = SAMPLE[1];
-            double bz = SAMPLE[2];
+            field.sampleB(px, py, pz, sample);
+            double bx = sample[0];
+            double by = sample[1];
+            double bz = sample[2];
             if (subtract != null) {
                 subtract.sampleB(px, py, pz, self);
                 bx -= self[0];

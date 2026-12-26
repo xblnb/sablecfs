@@ -10,7 +10,7 @@ import java.util.Objects;
 /** Electrostatic Maxwell stress in air, integrated over an enclosing local box. */
 public final class ElectricForceMath {
     private static final int FACE_SAMPLES = 8;
-    private static final double SURFACE_MARGIN_IN_CELLS = 0.75;
+    private static final double SURFACE_MARGIN_IN_CELLS = 1.25;
 
     private ElectricForceMath() {
     }
