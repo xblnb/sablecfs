@@ -1,0 +1,7 @@
+{
+  "item.sablecfs.electron_gun": "电子枪",
+  "message.sablecfs.electron_gun.selected": "已锚定 %s",
+  "message.sablecfs.electron_gun.not_sable": "这个方块不属于 Sable 子维度",
+  "message.sablecfs.electron_gun.cleared": "已清除电子枪目标",
+  "message.sablecfs.electron_gun.fire": "电子束：%.1f kV，B %.2f mT +Y，飞行 %.2f ns"
+}
