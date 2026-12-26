@@ -49,18 +49,6 @@ Template files remain under the terms in `TEMPLATE_LICENSE.txt`.
 Sable is developed by RyanHCode and contributors:
 [github.com/ryanhcode/sable](https://github.com/ryanhcode/sable).
 
-## Electron gun
-
-`/give @p sablecfs:electron_gun` gives the first diagnostic electron gun. Right-click a block
-inside a Sable sub-level to store a local anchor and fire a 1.0 kV electron beam in the fixed
-0.20 mT +Y uniform field; the selection stays anchored to the moving sub-level and is drawn as
-a faint continuous line from the current muzzle to the sub-level's interpolated render pose.
-The curved cyan Lorentz trajectory is sampled on the server, sent once as a polyline packet and
-faded on clients for 24 ticks; other players in the level see it too. Right-click in the air
-clears the selection. The trajectory is non-relativistic and this first item does not deposit
-charge yet. The field is still fixed: no excitation-coil block or sampled `VoxelFemSolution` is
-wired to the gun.
-
 ## License
 
 SableCFS is licensed under the [MIT License](LICENSE). Template, OpenCFS and
