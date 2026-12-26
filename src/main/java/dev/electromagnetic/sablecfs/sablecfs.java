@@ -2,6 +2,7 @@ package dev.electromagnetic.sablecfs;
 
 import com.mojang.logging.LogUtils;
 import dev.electromagnetic.sablecfs.content.item.ElectronGunItem;
+import dev.electromagnetic.sablecfs.network.ElectronGunNetwork;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,7 @@ public final class sablecfs {
 
     public sablecfs(IEventBus modEventBus, ModContainer modContainer) {
         ITEMS.register(modEventBus);
+        modEventBus.addListener(ElectronGunNetwork::onRegisterPayloads);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::addCreative);
         NeoForge.EVENT_BUS.register(this);
