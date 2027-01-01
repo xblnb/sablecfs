@@ -3,6 +3,8 @@ package dev.electromagnetic.sablecfs;
 import com.mojang.logging.LogUtils;
 import dev.electromagnetic.sablecfs.content.item.ElectronGunItem;
 import dev.electromagnetic.sablecfs.network.ElectronGunNetwork;
+import dev.electromagnetic.sablecfs.network.FieldVisionNetwork;
+import dev.electromagnetic.sablecfs.bridge.SableFieldRegistry;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -13,6 +15,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
@@ -29,6 +32,7 @@ public final class sablecfs {
     public sablecfs(IEventBus modEventBus, ModContainer modContainer) {
         ITEMS.register(modEventBus);
         modEventBus.addListener(ElectronGunNetwork::onRegisterPayloads);
+        modEventBus.addListener(FieldVisionNetwork::onRegisterPayloads);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::addCreative);
         NeoForge.EVENT_BUS.register(this);
@@ -47,5 +51,10 @@ public final class sablecfs {
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         LOGGER.info("SableCFS server starting");
+    }
+
+    @SubscribeEvent
+    public void onServerStopping(ServerStoppingEvent event) {
+        SableFieldRegistry.clearAll();
     }
 }

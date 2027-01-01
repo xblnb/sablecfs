@@ -4,6 +4,7 @@ import dev.electromagnetic.sablecfs.sablecfs;
 import dev.electromagnetic.sablecfs.fem.ElectricPotentialProblem;
 import dev.electromagnetic.sablecfs.fem.ElectricPotentialSolution;
 import dev.electromagnetic.sablecfs.fem.ElectricPotentialSolver;
+import dev.electromagnetic.sablecfs.fem.ElectricPotentialFieldView;
 import dev.electromagnetic.sablecfs.fem.FloatingElectrostaticProblem;
 import dev.electromagnetic.sablecfs.fem.FloatingElectrostaticSolution;
 import dev.electromagnetic.sablecfs.fem.FloatingElectrostaticSolver;
@@ -141,6 +142,7 @@ public final class SableFemRuntime {
         if (!solution.converged()) {
             return null;
         }
+        SableFieldRegistry.publishLocalElectric(snapshot, new ElectricPotentialFieldView(solution));
         return ElectricForceMath.measure(snapshot.solid(), solution,
                 snapshot.centerOfMassLocal().x(),
                 snapshot.centerOfMassLocal().y(),
@@ -158,6 +160,7 @@ public final class SableFemRuntime {
         if (!solution.converged()) {
             return null;
         }
+        SableFieldRegistry.publishLocalElectric(snapshot, new ElectricPotentialFieldView(solution.field()));
         return ElectricForceMath.measure(snapshot.solid(), solution.field(),
                 snapshot.centerOfMassLocal().x(), snapshot.centerOfMassLocal().y(),
                 snapshot.centerOfMassLocal().z());

@@ -4,5 +4,14 @@
   "message.sablecfs.electron_gun.not_sable": "这个方块不属于 Sable 子维度",
   "message.sablecfs.electron_gun.cleared": "已清除电子枪目标",
   "message.sablecfs.electron_gun.fire": "电子束：%.1f kV，B %.2f mT +Y，飞行 %.2f ns",
-  "message.sablecfs.electron_gun.fire_field": "电子束：%.1f kV，B 场来自已注册 FEM 解，飞行 %.2f ns"
+  "message.sablecfs.electron_gun.fire_field": "电子束：%.1f kV，B 场来自已注册 FEM 解，飞行 %.2f ns",
+  "key.categories.sablecfs": "SableCFS",
+  "key.sablecfs.field_vision": "切换场线显示（V）",
+  "message.sablecfs.field_vision.mode.off": "场线：关闭",
+  "message.sablecfs.field_vision.mode.magnetic": "场线：磁场 B · 青色",
+  "message.sablecfs.field_vision.mode.electric": "场线：电场 E · 琥珀色",
+  "message.sablecfs.field_vision.mode.both": "场线：B + E",
+  "message.sablecfs.field_vision.waiting": "等待场采样…",
+  "message.sablecfs.field_vision.no_field": "附近没有已注册的场",
+  "message.sablecfs.field_vision.lines": "%s 条场线"
 }

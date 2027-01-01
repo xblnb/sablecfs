@@ -21,6 +21,10 @@ Solved magnetic fields can be published through `SableFieldRegistry`; the electr
 registered fields with RK4 and falls back to its uniform 0.20 mT field only when a dimension has
 no registered field. See [docs/fem-bridge.md](docs/fem-bridge.md).
 
+Press `V` in game to cycle a local B/E field-line overlay. The server samples the registered
+solvers and the client only draws bounded, direction-arrowed lines. See
+[docs/field-vision.md](docs/field-vision.md).
+
 ## Requirements
 
 - Java 21

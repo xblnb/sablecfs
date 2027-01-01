@@ -75,3 +75,6 @@ x(t) = Re(x_hat exp(jθ)),  θ=ωt
 - 电子枪只读取磁场的 B；时谐反力、感应电场对电子枪的加速/减速和浮置电荷充电尚未接入。
 - 场上限和数值精度继承各求解器：频域为轴对称线性单频；静态体素磁场受网格和非线性
   `DEFAULT_NONLINEAR_ITERATIONS` 的限制。
+
+已注册场也会被 `FieldVisionServer` 采样并送到游戏内场线叠加层；详见
+[field-vision.md](field-vision.md)。
