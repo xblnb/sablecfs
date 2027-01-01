@@ -136,4 +136,39 @@ class TimeHarmonicEddyCurrentTest {
         assertTrue(coreSolution.converged());
         assertTrue(coreB[2].abs() < airB[2].abs() * 0.9);
     }
+
+    @Test
+    void harmonicFieldViewExposesPhaseResolvedRealFieldsAndInducedE() {
+        final AxisymmetricFieldProblem problem = AxisymmetricFieldProblem.builder()
+                .coil(0.4, 0.5, 1000.0, 10.0, 0.0)
+                .conductor(0.0, 0.2, -0.4, 0.4, 1.0e5)
+                .grid(48, 96)
+                .build();
+        final TimeHarmonicAxisymmetricSolution harmonic =
+                new TimeHarmonicAxisymmetricSolver(problem, 100.0).solve();
+        final double theta = 0.7;
+        final TimeHarmonicFieldView view = new TimeHarmonicFieldView(harmonic, theta);
+        final Complex[] bPhasor = new Complex[3];
+        final Complex[] ePhasor = new Complex[3];
+        final double[] b = new double[3];
+        final double[] e = new double[3];
+        final double[] induced = new double[3];
+        harmonic.sampleB(0.1, 0.0, 0.0, bPhasor);
+        harmonic.sampleE(0.1, 0.0, 0.0, ePhasor);
+        view.sampleB(0.1, 0.0, 0.0, b);
+        view.sampleE(0.1, 0.0, 0.0, e);
+        view.sampleInducedE(0.1, 0.0, 0.0, induced);
+        for (int i = 0; i < 3; i++) {
+            assertEquals(bPhasor[i].real() * Math.cos(theta) - bPhasor[i].imaginary() * Math.sin(theta),
+                    b[i], 1.0e-12);
+            assertEquals(ePhasor[i].real() * Math.cos(theta) - ePhasor[i].imaginary() * Math.sin(theta),
+                    e[i], 1.0e-12);
+            assertEquals(e[i], induced[i], 1.0e-12);
+        }
+        assertTrue(view.covers(0.1, 0.0, 0.0));
+        assertTrue(view.energyJoules() > 0.0);
+        assertTrue(view.version() > 0L);
+        System.out.printf("PROBE harmonic_view energy=%.6e B_y=%.6e E_y=%.6e%n",
+                view.energyJoules(), b[1], e[1]);
+    }
 }

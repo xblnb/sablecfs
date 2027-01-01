@@ -12,6 +12,7 @@ public final class TimeHarmonicAxisymmetricSolution {
     private final double frequencyHz;
     private final double omega;
     private final double eddyLossWatts;
+    private final double averageMagneticEnergyJoules;
     private final Complex complexPower;
     private final boolean converged;
     private final int iterations;
@@ -22,7 +23,9 @@ public final class TimeHarmonicAxisymmetricSolution {
                                      final double[] vectorPotentialReal,
                                      final double[] vectorPotentialImag,
                                      final double frequencyHz, final double omega,
-                                     final double eddyLossWatts, final Complex complexPower,
+                                     final double eddyLossWatts,
+                                     final double averageMagneticEnergyJoules,
+                                     final Complex complexPower,
                                      final boolean converged, final int iterations,
                                      final double residual) {
         this.problem = problem;
@@ -33,6 +36,7 @@ public final class TimeHarmonicAxisymmetricSolution {
         this.frequencyHz = frequencyHz;
         this.omega = omega;
         this.eddyLossWatts = eddyLossWatts;
+        this.averageMagneticEnergyJoules = averageMagneticEnergyJoules;
         this.complexPower = complexPower;
         this.converged = converged;
         this.iterations = iterations;
@@ -64,6 +68,11 @@ public final class TimeHarmonicAxisymmetricSolution {
         return eddyLossWatts;
     }
 
+    /** Time-averaged stored magnetic energy for peak phasors: (1/4) integral B.H dV. */
+    public double averageMagneticEnergyJoules() {
+        return averageMagneticEnergyJoules;
+    }
+
     /** Complex power supplied by the excitation sheet currents, S = P + jQ. */
     public Complex complexPower() {
         return complexPower;
@@ -86,6 +95,10 @@ public final class TimeHarmonicAxisymmetricSolution {
 
     public double[] axialGrid() {
         return axial.clone();
+    }
+
+    public boolean covers(final double x, final double y, final double z) {
+        return inDomain(localPoint(x, y, z));
     }
 
     private static final class LocalPoint {

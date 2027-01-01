@@ -1,6 +1,7 @@
 package dev.electromagnetic.sablecfs.beam;
 
 import dev.electromagnetic.sablecfs.sablecfs;
+import dev.electromagnetic.sablecfs.bridge.SableFieldRegistry;
 import dev.electromagnetic.sablecfs.content.item.ElectronGunItem;
 import dev.electromagnetic.sablecfs.mesh.SubLevelAABB;
 import dev.electromagnetic.sablecfs.network.ElectronGunNetwork;
@@ -113,22 +114,32 @@ public final class ElectronGunRuntime {
         final Vec3 direction = toTarget.normalize();
         final double range = Math.min(MAX_BEAM_LENGTH,
                 Math.max(1.0, target.distanceTo(start)));
-        final ElectronBeam.Trajectory trajectory = ElectronBeam.uniformField(
+        final boolean solvedField = SableFieldRegistry.hasMagneticField(level);
+        final ElectronBeam.Trajectory trajectory = solvedField
+                ? ElectronBeam.integrate(SableFieldRegistry.magneticSampler(level),
                 new ElectronBeam.Point(start.x(), start.y(), start.z()),
-                direction.x(), direction.y(), direction.z(),
-                ACCELERATION_VOLTS,
-                0.0, FIELD_Y_TESLA, 0.0,
-                range, BEAM_SAMPLES);
+                direction.x(), direction.y(), direction.z(), ACCELERATION_VOLTS, range, BEAM_SAMPLES)
+                : ElectronBeam.uniformField(
+                new ElectronBeam.Point(start.x(), start.y(), start.z()),
+                direction.x(), direction.y(), direction.z(), ACCELERATION_VOLTS,
+                0.0, FIELD_Y_TESLA, 0.0, range, BEAM_SAMPLES);
         final List<Vec3> points = new ArrayList<>(trajectory.points().size());
         for (final ElectronBeam.Point point : trajectory.points()) {
             points.add(new Vec3(point.x(), point.y(), point.z()));
         }
         ElectronGunNetwork.sendBeam(level, player.getUUID(), points, BEAM_LIFE_TICKS);
-        player.displayClientMessage(Component.translatable(
-                "message.sablecfs.electron_gun.fire",
-                String.format(Locale.ROOT, "%.1f", ACCELERATION_VOLTS / 1000.0),
-                String.format(Locale.ROOT, "%.2f", FIELD_Y_TESLA * 1000.0),
-                String.format(Locale.ROOT, "%.2f", trajectory.durationSeconds() * 1.0e9)), true);
+        if (solvedField) {
+            player.displayClientMessage(Component.translatable(
+                    "message.sablecfs.electron_gun.fire_field",
+                    String.format(Locale.ROOT, "%.1f", ACCELERATION_VOLTS / 1000.0),
+                    String.format(Locale.ROOT, "%.2f", trajectory.durationSeconds() * 1.0e9)), true);
+        } else {
+            player.displayClientMessage(Component.translatable(
+                    "message.sablecfs.electron_gun.fire",
+                    String.format(Locale.ROOT, "%.1f", ACCELERATION_VOLTS / 1000.0),
+                    String.format(Locale.ROOT, "%.2f", FIELD_Y_TESLA * 1000.0),
+                    String.format(Locale.ROOT, "%.2f", trajectory.durationSeconds() * 1.0e9)), true);
+        }
         level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT,
                 SoundSource.PLAYERS, 0.55F, 1.1F);
     }

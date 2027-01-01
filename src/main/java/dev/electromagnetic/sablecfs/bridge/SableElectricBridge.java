@@ -87,7 +87,7 @@ public final class SableElectricBridge {
         return builder.build();
     }
 
-    private static VoxelGrid buildGrid(final AabbSolid solid, final int fineCells) {
+    static VoxelGrid buildGrid(final AabbSolid solid, final int fineCells) {
         final int requested = Math.max(4, fineCells);
         final double longestHalf = Math.max(solid.halfExtentX(),
                 Math.max(solid.halfExtentY(), solid.halfExtentZ()));

@@ -329,6 +329,7 @@ public final class TimeHarmonicAxisymmetricSolver {
             fDotA = fDotA.add(new Complex(rhs[i] * x[i], rhs[i] * x[unknownCount + i]));
         }
         double mNorm = 0.0;
+        double kNorm = 0.0;
         for (int cell = 0; cell < cellCount; cell++) {
             final int i = cell / (axialCount - 1);
             final int j = cell % (axialCount - 1);
@@ -348,14 +349,18 @@ public final class TimeHarmonicAxisymmetricSolver {
             for (int a = 0; a < 4; a++) {
                 for (int b = 0; b < 4; b++) {
                     final double m = cellMass[base + a * 4 + b];
+                    final double k = cellStiffness[base + a * 4 + b];
                     mNorm += m * (arLocal[a] * arLocal[b] + aiLocal[a] * aiLocal[b]);
+                    kNorm += k * (arLocal[a] * arLocal[b] + aiLocal[a] * aiLocal[b]);
                 }
             }
         }
         final double eddyLoss = 0.5 * omega * omega * 2.0 * Math.PI * mNorm;
+        final double averageMagneticEnergy = 0.25 * 2.0 * Math.PI * kNorm;
         final Complex complexPower = new Complex(0.0, 0.5 * omega).multiply(fDotA.scale(2.0 * Math.PI));
         return new TimeHarmonicAxisymmetricSolution(problem, radial, axial, ar, ai,
-                frequencyHz, omega, eddyLoss, complexPower, converged, iterations, residual);
+                frequencyHz, omega, eddyLoss, averageMagneticEnergy, complexPower,
+                converged, iterations, residual);
     }
 
     private static double dot(final double[] a, final double[] b) {

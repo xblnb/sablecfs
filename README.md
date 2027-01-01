@@ -17,6 +17,10 @@ A-formulation for eddy currents, induced electric fields and complex impedance. 
 [docs/fem-quasistatic-extensions.md](docs/fem-quasistatic-extensions.md) for formulas, APIs and
 measured limits.
 
+Solved magnetic fields can be published through `SableFieldRegistry`; the electron gun samples
+registered fields with RK4 and falls back to its uniform 0.20 mT field only when a dimension has
+no registered field. See [docs/fem-bridge.md](docs/fem-bridge.md).
+
 ## Requirements
 
 - Java 21

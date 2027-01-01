@@ -4,5 +4,6 @@
   "message.sablecfs.electron_gun.selected": "Anchored on %s",
   "message.sablecfs.electron_gun.not_sable": "That block is not part of a Sable sub-level",
   "message.sablecfs.electron_gun.cleared": "Electron gun target cleared",
-  "message.sablecfs.electron_gun.fire": "e⁻ beam: %.1f kV, B %.2f mT +Y, flight %.2f ns"
+  "message.sablecfs.electron_gun.fire": "e⁻ beam: %.1f kV, B %.2f mT +Y, flight %.2f ns",
+  "message.sablecfs.electron_gun.fire_field": "e⁻ beam: %.1f kV, sampled B field, flight %.2f ns"
 }

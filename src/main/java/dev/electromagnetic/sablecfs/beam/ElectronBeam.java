@@ -17,6 +17,12 @@ public final class ElectronBeam {
         }
     }
 
+    @FunctionalInterface
+    public interface FieldSampler {
+        /** Magnetic flux density in tesla at a world point; out has length three. */
+        void sampleB(double x, double y, double z, double[] out);
+    }
+
     private ElectronBeam() {
     }
 
@@ -104,6 +110,88 @@ public final class ElectronBeam {
                     start.z() + nz * along + perpZ * sin / omega + crossZ * oneMinusCos / omega));
         }
         return new Trajectory(points, speed, duration);
+    }
+
+    /**
+     * RK4 trajectory in a general static B field. The path parameter is arc length; the speed
+     * stays constant because a static magnetic field does no work. Near fields with only a
+     * single uniform sample this should agree with {@link #uniformField}.
+     */
+    public static Trajectory integrate(final FieldSampler field,
+                                       final Point start,
+                                       final double directionX,
+                                       final double directionY,
+                                       final double directionZ,
+                                       final double accelerationVolts,
+                                       final double maxPathLength,
+                                       final int samples) {
+        if (field == null || start == null || !finite(start.x(), start.y(), start.z())) {
+            throw new IllegalArgumentException("field and finite start are required");
+        }
+        if (!(maxPathLength > 0.0) || !Double.isFinite(maxPathLength) || samples < 2) {
+            throw new IllegalArgumentException("invalid path length or sample count");
+        }
+        if (!finite(directionX, directionY, directionZ)) {
+            throw new IllegalArgumentException("direction must be finite");
+        }
+        final double directionLength = Math.sqrt(directionX * directionX
+                + directionY * directionY + directionZ * directionZ);
+        if (!(directionLength > 0.0)) {
+            throw new IllegalArgumentException("direction must not be zero");
+        }
+        final double speed = speedMetersPerSecond(accelerationVolts);
+        final double duration = speed > 0.0 ? maxPathLength / speed : 0.0;
+        final double dt = duration / (samples - 1);
+        double x = start.x();
+        double y = start.y();
+        double z = start.z();
+        double vx = directionX / directionLength * speed;
+        double vy = directionY / directionLength * speed;
+        double vz = directionZ / directionLength * speed;
+        final List<Point> points = new ArrayList<>(samples);
+        points.add(new Point(x, y, z));
+        final double qOverM = -ELEMENTARY_CHARGE / ELECTRON_MASS;
+        final double[] b = new double[3];
+        for (int sample = 1; sample < samples; sample++) {
+            if (speed == 0.0) {
+                points.add(new Point(x, y, z));
+                continue;
+            }
+            final double[] k1 = derivative(vx, vy, vz, x, y, z, field, qOverM, b);
+            final double[] k2 = derivative(vx + 0.5 * dt * k1[3], vy + 0.5 * dt * k1[4],
+                    vz + 0.5 * dt * k1[5], x + 0.5 * dt * k1[0], y + 0.5 * dt * k1[1],
+                    z + 0.5 * dt * k1[2], field, qOverM, b);
+            final double[] k3 = derivative(vx + 0.5 * dt * k2[3], vy + 0.5 * dt * k2[4],
+                    vz + 0.5 * dt * k2[5], x + 0.5 * dt * k2[0], y + 0.5 * dt * k2[1],
+                    z + 0.5 * dt * k2[2], field, qOverM, b);
+            final double[] k4 = derivative(vx + dt * k3[3], vy + dt * k3[4],
+                    vz + dt * k3[5], x + dt * k3[0], y + dt * k3[1],
+                    z + dt * k3[2], field, qOverM, b);
+            x += dt / 6.0 * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0]);
+            y += dt / 6.0 * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1]);
+            z += dt / 6.0 * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2]);
+            vx += dt / 6.0 * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3]);
+            vy += dt / 6.0 * (k1[4] + 2.0 * k2[4] + 2.0 * k3[4] + k4[4]);
+            vz += dt / 6.0 * (k1[5] + 2.0 * k2[5] + 2.0 * k3[5] + k4[5]);
+            points.add(new Point(x, y, z));
+        }
+        return new Trajectory(points, speed, duration);
+    }
+
+    private static double[] derivative(final double vx, final double vy, final double vz,
+                                       final double x, final double y, final double z,
+                                       final FieldSampler field, final double qOverM,
+                                       final double[] b) {
+        field.sampleB(x, y, z, b);
+        if (!finite(b[0], b[1], b[2])) {
+            throw new IllegalArgumentException("field sampler returned a non finite B");
+        }
+        return new double[]{
+                vx, vy, vz,
+                qOverM * (vy * b[2] - vz * b[1]),
+                qOverM * (vz * b[0] - vx * b[2]),
+                qOverM * (vx * b[1] - vy * b[0])
+        };
     }
 
     private static boolean finite(final double... values) {

@@ -4,13 +4,20 @@ import dev.electromagnetic.sablecfs.sablecfs;
 import dev.electromagnetic.sablecfs.fem.ElectricPotentialProblem;
 import dev.electromagnetic.sablecfs.fem.ElectricPotentialSolution;
 import dev.electromagnetic.sablecfs.fem.ElectricPotentialSolver;
+import dev.electromagnetic.sablecfs.fem.FloatingElectrostaticProblem;
+import dev.electromagnetic.sablecfs.fem.FloatingElectrostaticSolution;
+import dev.electromagnetic.sablecfs.fem.FloatingElectrostaticSolver;
 import dev.electromagnetic.sablecfs.fem.MagneticFieldSource;
+import dev.electromagnetic.sablecfs.fem.FieldSolution;
+import dev.electromagnetic.sablecfs.fem.TimeHarmonicAxisymmetricSolution;
+import dev.electromagnetic.sablecfs.fem.TimeHarmonicFieldView;
 import dev.electromagnetic.sablecfs.fem.VoxelFemSolver;
 import dev.electromagnetic.sablecfs.fem.VoxelFieldProblem;
 import dev.electromagnetic.sablecfs.material.MaterialTable;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
+import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
 import java.util.Objects;
@@ -65,6 +72,23 @@ public final class SableFemRuntime {
         return enqueue(subLevel, () -> solveElectric(snapshot, materials, terminals));
     }
 
+    /** Floating-conductor electrostatics with fixed total charge; includes the force feedback. */
+    public static boolean submitFloatingElectric(final ServerSubLevel subLevel,
+                                                 final MaterialTable materials,
+                                                 final List<ElectricTerminalRule> fixedTerminals,
+                                                 final List<SableQuasistaticBridge.FloatingChargeRule> floating) {
+        Objects.requireNonNull(subLevel, "subLevel");
+        Objects.requireNonNull(materials, "materials");
+        Objects.requireNonNull(fixedTerminals, "fixedTerminals");
+        Objects.requireNonNull(floating, "floating");
+        if (subLevel.isRemoved() || IN_FLIGHT.contains(subLevel.getUniqueId())) {
+            return false;
+        }
+        final SubLevelSnapshot snapshot = SubLevelSnapshot.capture(subLevel);
+        return enqueue(subLevel, () -> solveFloatingElectric(snapshot, materials,
+                fixedTerminals, floating));
+    }
+
     private static boolean enqueue(final ServerSubLevel subLevel,
                                    final Supplier<ForceMath.ForceTorque> work) {
         final UUID id = subLevel.getUniqueId();
@@ -101,6 +125,7 @@ public final class SableFemRuntime {
         if (!result.converged() || result.solution() == null) {
             return null;
         }
+        SableFieldRegistry.publishLocal(snapshot, result.solution());
         return ForceMath.measureAt(snapshot.solid(), result.solution(),
                 snapshot.centerOfMassLocal().x(),
                 snapshot.centerOfMassLocal().y(),
@@ -122,6 +147,22 @@ public final class SableFemRuntime {
                 snapshot.centerOfMassLocal().z());
     }
 
+    private static ForceMath.ForceTorque solveFloatingElectric(
+            final SubLevelSnapshot snapshot, final MaterialTable materials,
+            final List<ElectricTerminalRule> fixedTerminals,
+            final List<SableQuasistaticBridge.FloatingChargeRule> floating) {
+        final FloatingElectrostaticProblem problem = SableQuasistaticBridge.buildFloatingProblem(
+                snapshot, materials, fixedTerminals, floating);
+        final FloatingElectrostaticSolution solution =
+                new FloatingElectrostaticSolver(problem).solve();
+        if (!solution.converged()) {
+            return null;
+        }
+        return ElectricForceMath.measure(snapshot.solid(), solution.field(),
+                snapshot.centerOfMassLocal().x(), snapshot.centerOfMassLocal().y(),
+                snapshot.centerOfMassLocal().z());
+    }
+
     /** Applies queued impulses to the handles owned by this physics system. */
     public static int drain(final SubLevelPhysicsSystem physicsSystem, final double timeStep) {
         Objects.requireNonNull(physicsSystem, "physicsSystem");
@@ -130,6 +171,9 @@ public final class SableFemRuntime {
         while ((completed = COMPLETED.poll()) != null) {
             final ServerSubLevel subLevel = completed.subLevel();
             if (subLevel.isRemoved() || subLevel.getLevel() != physicsSystem.getLevel()) {
+                if (subLevel.isRemoved()) {
+                    SableFieldRegistry.forget(subLevel);
+                }
                 continue;
             }
             final RigidBodyHandle handle = physicsSystem.getPhysicsHandle(subLevel);
@@ -142,5 +186,20 @@ public final class SableFemRuntime {
 
     public static int pendingSolves() {
         return IN_FLIGHT.size();
+    }
+
+    /**
+     * Publishes a world-space magnetic field for electron-beam sampling. The harmonic solver
+     * is converted to a real instantaneous FieldSolution at the requested phase.
+     */
+    public static void publishHarmonicField(final ServerLevel level, final String id,
+                                            final TimeHarmonicAxisymmetricSolution harmonic,
+                                            final double phaseRadians) {
+        SableFieldRegistry.publishWorld(level, id, new TimeHarmonicFieldView(harmonic, phaseRadians));
+    }
+
+    public static void publishWorldField(final ServerLevel level, final String id,
+                                         final FieldSolution field) {
+        SableFieldRegistry.publishWorld(level, id, field);
     }
 }
