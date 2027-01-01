@@ -446,7 +446,7 @@ public final class AxisymmetricFemSolver {
         return best <= 1.0e-9 * scale ? bestIndex : -1;
     }
 
-    private static double[] buildRadial(AxisymmetricFieldProblem problem) {
+    static double[] buildRadial(AxisymmetricFieldProblem problem) {
         double outer = problem.outerExtent();
         TreeSet<Double> required = new TreeSet<>();
         double maxRequired = 0.0;
@@ -493,7 +493,7 @@ public final class AxisymmetricFemSolver {
         return grid;
     }
 
-    private static double[] buildAxial(AxisymmetricFieldProblem problem) {
+    static double[] buildAxial(AxisymmetricFieldProblem problem) {
         double outer = problem.outerExtent();
         TreeSet<Double> required = new TreeSet<>();
         double maxRequired = 0.0;

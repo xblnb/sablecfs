@@ -11,6 +11,12 @@ boxes can now be recentred into an `AabbSolid` and converted by `SableFemBridge`
 solver-ready voxel problem. `SableFemRuntime` solves on one background thread and applies the
 measured local force/torque, multiplied by the physics time step, on Sable's pre-physics tick.
 
+The solver set also includes charge-constrained floating-conductor electrostatics, a 3D steady
+conduction solver with floating current electrodes, and an axisymmetric time-harmonic
+A-formulation for eddy currents, induced electric fields and complex impedance. See
+[docs/fem-quasistatic-extensions.md](docs/fem-quasistatic-extensions.md) for formulas, APIs and
+measured limits.
+
 ## Requirements
 
 - Java 21

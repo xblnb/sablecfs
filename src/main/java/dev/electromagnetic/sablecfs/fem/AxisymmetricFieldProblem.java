@@ -81,6 +81,47 @@ public final class AxisymmetricFieldProblem {
         }
     }
 
+    /** An axisymmetric conducting region for the time-harmonic eddy-current formulation. */
+    public static final class Conductor {
+        private final double radialMin;
+        private final double radialMax;
+        private final double zMin;
+        private final double zMax;
+        private final double conductivity;
+
+        Conductor(double radialMin, double radialMax, double zMin, double zMax, double conductivity) {
+            this.radialMin = radialMin;
+            this.radialMax = radialMax;
+            this.zMin = zMin;
+            this.zMax = zMax;
+            this.conductivity = conductivity;
+        }
+
+        public double radialMin() {
+            return radialMin;
+        }
+
+        public double radialMax() {
+            return radialMax;
+        }
+
+        public double zMin() {
+            return zMin;
+        }
+
+        public double zMax() {
+            return zMax;
+        }
+
+        public double conductivity() {
+            return conductivity;
+        }
+
+        boolean contains(double rho, double z) {
+            return rho >= radialMin && rho <= radialMax && z >= zMin && z <= zMax;
+        }
+    }
+
     private final double originX;
     private final double originY;
     private final double originZ;
@@ -89,6 +130,7 @@ public final class AxisymmetricFieldProblem {
     private final double axisZ;
     private final List<Sheet> sheets;
     private final List<Region> regions;
+    private final List<Conductor> conductors;
     private final double outerExtent;
     private final int radialNodes;
     private final int axialNodes;
@@ -111,6 +153,7 @@ public final class AxisymmetricFieldProblem {
         }
         this.sheets = Collections.unmodifiableList(new ArrayList<>(builder.sheets));
         this.regions = Collections.unmodifiableList(new ArrayList<>(builder.regions));
+        this.conductors = Collections.unmodifiableList(new ArrayList<>(builder.conductors));
         this.radialNodes = builder.radialNodes > 0 ? builder.radialNodes : DEFAULT_RADIAL_NODES;
         this.axialNodes = builder.axialNodes > 0 ? builder.axialNodes : DEFAULT_AXIAL_NODES;
         this.axialAnchors = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.axialAnchors));
@@ -161,6 +204,20 @@ public final class AxisymmetricFieldProblem {
         return regions;
     }
 
+    public List<Conductor> conductors() {
+        return conductors;
+    }
+
+    /** Conductivity in S/m, or zero in an insulator. The first matching conductor wins. */
+    public double conductivity(double rho, double z) {
+        for (Conductor conductor : conductors) {
+            if (conductor.contains(rho, z)) {
+                return conductor.conductivity;
+            }
+        }
+        return 0.0;
+    }
+
     public double outerExtent() {
         return outerExtent;
     }
@@ -207,6 +264,7 @@ public final class AxisymmetricFieldProblem {
         private double axisZ = 1.0;
         private final List<Sheet> sheets = new ArrayList<>();
         private final List<Region> regions = new ArrayList<>();
+        private final List<Conductor> conductors = new ArrayList<>();
         private double outerExtent;
         private int radialNodes;
         private int axialNodes;
@@ -282,6 +340,22 @@ public final class AxisymmetricFieldProblem {
                 throw new IllegalArgumentException("muRelative must be finite and at least 1");
             }
             regions.add(new Region(radialMin, radialMax, zMin, zMax, muRelative));
+            return this;
+        }
+
+        /** Conducting cylindrical region for the time-harmonic solver; ignored by the static solver. */
+        public Builder conductor(double radialMin, double radialMax, double zMin, double zMax,
+                                 double conductivity) {
+            if (!(radialMax > radialMin) || !(radialMin >= 0.0)) {
+                throw new IllegalArgumentException("require 0 <= radialMin < radialMax");
+            }
+            if (!(zMax > zMin)) {
+                throw new IllegalArgumentException("require zMin < zMax");
+            }
+            if (!(conductivity >= 0.0) || !Double.isFinite(conductivity)) {
+                throw new IllegalArgumentException("conductivity must be finite and non negative");
+            }
+            conductors.add(new Conductor(radialMin, radialMax, zMin, zMax, conductivity));
             return this;
         }
 
