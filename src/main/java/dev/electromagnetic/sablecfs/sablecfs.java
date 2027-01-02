@@ -2,6 +2,7 @@ package dev.electromagnetic.sablecfs;
 
 import com.mojang.logging.LogUtils;
 import dev.electromagnetic.sablecfs.content.item.ElectronGunItem;
+import dev.electromagnetic.sablecfs.content.item.FieldCoilItem;
 import dev.electromagnetic.sablecfs.network.ElectronGunNetwork;
 import dev.electromagnetic.sablecfs.network.FieldVisionNetwork;
 import dev.electromagnetic.sablecfs.bridge.SableFieldRegistry;
@@ -28,6 +29,8 @@ public final class sablecfs {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     public static final DeferredItem<ElectronGunItem> ELECTRON_GUN = ITEMS.registerItem(
             "electron_gun", ElectronGunItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<FieldCoilItem> FIELD_COIL = ITEMS.registerItem(
+            "field_coil", FieldCoilItem::new, new Item.Properties().stacksTo(1));
 
     public sablecfs(IEventBus modEventBus, ModContainer modContainer) {
         ITEMS.register(modEventBus);
@@ -41,6 +44,7 @@ public final class sablecfs {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ELECTRON_GUN);
+            event.accept(FIELD_COIL);
         }
     }
 
@@ -57,4 +61,5 @@ public final class sablecfs {
     public void onServerStopping(ServerStoppingEvent event) {
         SableFieldRegistry.clearAll();
     }
+
 }

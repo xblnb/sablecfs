@@ -15,4 +15,11 @@
   "message.sablecfs.field_vision.waiting": "Waiting for a field sample…",
   "message.sablecfs.field_vision.no_field": "No registered field in this region",
   "message.sablecfs.field_vision.lines": "%s field lines"
+  ,
+  "item.sablecfs.field_coil": "Field Coil",
+  "item.sablecfs.field_coil.tooltip": "100 Hz solver field · right-click block / air · shift-right-click to clear",
+  "message.sablecfs.field_coil.placed": "100 Hz field coil placed — press V to view B / E",
+  "message.sablecfs.field_coil.failed": "Field coil solve did not converge",
+  "message.sablecfs.field_coil.cleared": "Field coil removed",
+  "message.sablecfs.field_coil.nothing_to_clear": "No field coil to remove"
 }

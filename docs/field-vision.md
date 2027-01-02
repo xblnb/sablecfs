@@ -6,6 +6,11 @@
 ## 操作
 
 - 按 `V` 依次切换：`关闭 → 磁场 B → 电场 E → B+E`。控制项在 `SableCFS` 分类下，可以改键。
+- 在创造模式物品栏的 **工具与实用物品** 标签里拿 **场线圈（Field Coil）**：
+  - 右键方块：在命中面外 0.7 m 放置一个真实求解的 100 Hz 轴对称线圈+导电芯时谐场，轴向取命中面法线；
+  - 右键空气：在视线前方 4 m 放置，轴向沿视线；
+  - 潜行右键：清除自己在这个维度放置的场；
+  - 每个玩家每维度一个场源，重复放置会替换；物品提示里会写这些操作。
 - 屏幕左上角 HUD 显示当前模式、玩家眼睛位置的 `|B|`（T）和 `|E|`（V/m）、场线数量。
 - 没有已注册场时显示 “No registered field in this region”，而不是绘制伪造的场。
 
@@ -45,6 +50,9 @@
 - 客户端：`client/fieldvision/` 下的 Mode、ClientState、Keys、Renderer、Hud。
 - 数据源：`SableFieldRegistry.sampleWorldB` 与 `sampleWorldE`；电场的局部视图来自
   `ElectricPotentialFieldView`，频域解来自 `TimeHarmonicFieldView`。
+- 场源物品：`content/item/FieldCoilItem.java` + `field/FieldCoilRuntime.java`；场参数为半径
+  0.45 m、1000 匝、10 A、100 Hz，导电芯 σ=1e5 S/m、半径 0.28 m、半长 0.5 m。它调用
+  `AxisymmetricFieldProblem`/`TimeHarmonicAxisymmetricSolver` 后发布世界场，不走任何命令。
 
 ## 当前限制
 
@@ -53,4 +61,5 @@
 - 场线强度颜色是**本通道本次采样的相对强度**，不是跨时刻、跨场源的绝对标尺；HUD 的
   `|B|` / `|E|` 才是绝对数值。
 - 在途更新是离散刷新（约 4 Hz），不是每帧插值；快转视角时能看到一次刷新跳变。
+- 场源只存在内存注册表里，退出/重启世界后消失；需要再拿一个场线圈右键放置。
 - 不改变游戏世界：纯客户端叠加，不影响方块/碰撞/存档。

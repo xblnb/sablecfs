@@ -14,4 +14,11 @@
   "message.sablecfs.field_vision.waiting": "等待场采样…",
   "message.sablecfs.field_vision.no_field": "附近没有已注册的场",
   "message.sablecfs.field_vision.lines": "%s 条场线"
+  ,
+  "item.sablecfs.field_coil": "场线圈",
+  "item.sablecfs.field_coil.tooltip": "100 Hz 真实求解场 · 右键方块或空气放置 · 潜行右键清除",
+  "message.sablecfs.field_coil.placed": "已放置 100 Hz 场线圈 — 按 V 查看 B / E",
+  "message.sablecfs.field_coil.failed": "场线圈求解未收敛",
+  "message.sablecfs.field_coil.cleared": "已移除场线圈",
+  "message.sablecfs.field_coil.nothing_to_clear": "没有可移除的场线圈"
 }

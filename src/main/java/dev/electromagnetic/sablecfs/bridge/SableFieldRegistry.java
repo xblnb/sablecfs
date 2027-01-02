@@ -79,8 +79,8 @@ public final class SableFieldRegistry {
         WORLD_FIELDS.put(new WorldKey(level.dimension(), id), field);
     }
 
-    public static void removeWorld(final ServerLevel level, final String id) {
-        WORLD_FIELDS.remove(new WorldKey(level.dimension(), id));
+    public static boolean removeWorld(final ServerLevel level, final String id) {
+        return WORLD_FIELDS.remove(new WorldKey(level.dimension(), id)) != null;
     }
 
     public static void clearAll() {

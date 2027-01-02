@@ -25,6 +25,9 @@ Press `V` in game to cycle a local B/E field-line overlay. The server samples th
 solvers and the client only draws bounded, direction-arrowed lines. See
 [docs/field-vision.md](docs/field-vision.md).
 
+In creative mode, take the **Field Coil** from Tools & Utilities: right-click a block or air to
+publish a solved 100 Hz coil/core field, and shift-right-click to clear it. No commands needed.
+
 ## Requirements
 
 - Java 21
